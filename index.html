@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LAST CALL - Authentic Bar v1.2</title>
+  <style>
+    /* ==========================================
+       Design Tokens & Authentic Bar Palette
+       ========================================== */
+    :root {
+      --bg-obsidian: #0d0907;
+      --mahogany-dark: #1c110b;
+      --mahogany-mid: #2b1a12;
+      --walnut-surface: #362116;
+      --walnut-border: #5c3a26;
+      --brass-gold: #c99846;
+      --amber-glow: #e0a44c;
+      --amber-bright: #f7c978;
+      --amber-dim: rgba(224, 164, 76, 0.16);
+      --cream-paper: #f3ead8;
+      --ink-dark: #231710;
+      --text-ivory: #f5efe6;
+      --text-muted: #b5a391;
+      --frost-blue: #7cd4f5;
+      --danger: #c94a4a;
+      --success: #64b875;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      color: var(--text-ivory);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      background-color: #120906;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(247, 195, 110, 0.24) 0%, rgba(18, 9, 6, 0) 58%),
+        radial-gradient(circle at 20% 28%, rgba(224, 145, 58, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 28%, rgba(224, 145, 58, 0.12) 0%, transparent 40%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.38) 0px,
+          rgba(0, 0, 0, 0.38) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          #1c0e09 0px,
+          #24120c 44px,
+          #170b07 46px,
+          #1f100a 90px
+        );
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      touch-action: manipulation;
+    }
+
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+
+    /* ==========================================
+       Pre-Game Home Screen Overlay
+       ========================================== */
+    .home-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(255, 206, 122, 0.26) 0%, rgba(15, 8, 5, 0.88) 58%, rgba(7, 4, 3, 0.96) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #180c08 0px,
+          #22110b 46px,
+          #130906 48px,
+          #1d0f09 94px
+        );
+      overflow-y: auto;
+    }
+
+    .home-card {
+      position: relative;
+      max-width: 480px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(44, 25, 16, 0.96) 0%, rgba(21, 12, 8, 0.98) 100%);
+      border: 2px solid var(--amber-glow);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 226, 180, 0.2);
+    }
+
+    .home-sign-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      color: var(--amber-glow);
+      border: 1px solid rgba(224, 164, 76, 0.45);
+      background: rgba(224, 164, 76, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .home-title {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.22em;
+      color: var(--amber-bright);
+      text-shadow: 0 0 18px rgba(247, 201, 120, 0.48);
+    }
+
+    .home-subtitle {
+      margin: 6px 0 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .home-emblem {
+      width: 96px;
+      height: 76px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(247, 201, 120, 0.2), rgba(14, 8, 5, 0.4) 72%);
+      border: 1px solid rgba(224, 164, 76, 0.35);
+    }
+
+    .home-emblem svg {
+      width: 72px;
+      height: 60px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+    }
+
+    .home-brief {
+      background: rgba(12, 7, 5, 0.72);
+      border: 1px solid var(--walnut-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--text-ivory);
+    }
+
+    .home-brief strong {
+      color: var(--amber-bright);
+    }
+
+    .home-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .home-start-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+    }
+
+    .home-sub-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* ==========================================
+       Header & Brass Trim
+       ========================================== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #090504 0%, #1a0f0a 100%);
+      border-bottom: 2px solid #7d572c;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 5;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.18em;
+      color: var(--amber-bright);
+      text-shadow: 0 0 12px rgba(247, 201, 120, 0.45);
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      background: rgba(224, 164, 76, 0.14);
+      border: 1px solid rgba(224, 164, 76, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--amber-glow);
+      letter-spacing: 0.08em;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: rgba(12, 8, 6, 0.8);
+      border: 1px solid var(--walnut-border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box span {
+      color: var(--amber-bright);
+      font-weight: bold;
+    }
+
+    button {
+      background: linear-gradient(180deg, #ecc078 0%, #c88b37 100%);
+      color: #1a1009;
+      border: 1px solid #f7d699;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-weight: bold;
+      font-size: 0.78rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s, filter 0.12s;
+    }
+
+    button:hover {
+      filter: brightness(1.06);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.secondary {
+      background: linear-gradient(180deg, #382317 0%, #24160e 100%);
+      color: var(--text-ivory);
+      border: 1px solid var(--walnut-border);
+    }
+
+    button.danger {
+      background: linear-gradient(180deg, #5c2525 0%, #3d1616 100%);
+      color: #ffd0d0;
+      border: 1px solid #8a3a3a;
+    }
+
+    .icon-btn {
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================
+       Customer Counter & Order Slip
+       ========================================== */
+    .customer-area {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 18% 15%, rgba(255, 204, 128, 0.24) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 0%, rgba(224, 164, 76, 0.18) 0%, transparent 65%),
+        linear-gradient(180deg, #160c08 0%, #25140c 72%, #3a2013 100%);
+      border-bottom: 3px solid #8c6232;
+      box-shadow: inset 0 -8px 18px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.6);
+      padding: 8px 12px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .bar-backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    .patron-stage {
+      position: relative;
+      z-index: 1;
+      width: 64px;
+      height: 76px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(247, 201, 120, 0.22), rgba(16, 9, 6, 0.85));
+      border: 1.5px solid #7a542c;
+      border-radius: 32px 32px 8px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), inset 0 0 12px rgba(247, 201, 120, 0.16);
+    }
+
+    @media (min-width: 520px) {
+      .patron-stage {
+        width: 76px;
+        height: 84px;
+      }
+    }
+
+    .patron-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .patron-enter {
+      animation: patronSlideIn 0.35s ease-out;
+    }
+
+    @keyframes patronSlideIn {
+      from { opacity: 0.2; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .order-slip {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      background: linear-gradient(135deg, #f8f1e3 0%, #e7d9bf 100%);
+      color: var(--ink-dark);
+      border-left: 5px solid #9c5b25;
+      border-radius: 4px 8px 8px 4px;
+      padding: 7px 11px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+      min-width: 0;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #6b4e38;
+      border-bottom: 1px dashed #bfa98e;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .order-text {
+      font-size: 0.94rem;
+      font-weight: bold;
+      color: #1c110a;
+      line-height: 1.35;
+    }
+
+    .order-hint {
+      font-size: 0.71rem;
+      color: #784822;
+      margin-top: 3px;
+    }
+
+    .pour-selector {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: var(--amber-glow);
+      flex-shrink: 0;
+    }
+
+    .pour-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+
+    @media (min-width: 580px) {
+      .pour-btns {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .pour-btn {
+      padding: 4px 6px;
+      font-size: 0.71rem;
+      background: rgba(24, 14, 9, 0.9);
+      color: var(--text-ivory);
+      border: 1px solid var(--walnut-border);
+      box-shadow: none;
+    }
+
+    .pour-btn.active {
+      background: linear-gradient(180deg, #ecc078 0%, #c88b37 100%);
+      color: #1a1009;
+      border-color: #f7d699;
+    }
+
+    /* ==========================================
+       Feedback & Score Bar (Between Order & Shelves)
+       ========================================== */
+    .feedback-bar {
+      background: linear-gradient(90deg, #120a07 0%, #26160d 50%, #120a07 100%);
+      border-bottom: 1px solid var(--walnut-border);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      color: var(--text-ivory);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #feedback-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .score-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .combo-pill {
+      background: rgba(224, 164, 76, 0.2);
+      border: 1px solid var(--amber-glow);
+      color: var(--amber-bright);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: bold;
+    }
+
+    #served-count {
+      color: var(--amber-bright);
+      font-weight: bold;
+      font-size: 0.76rem;
+    }
+
+    /* ==========================================
+       Main Workspace & Shelves
+       ========================================== */
+    main {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 8px;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .shelf-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 680px) {
+      .shelf-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .zone-box {
+      background: linear-gradient(180deg, rgba(34, 20, 13, 0.92) 0%, rgba(21, 12, 8, 0.96) 100%);
+      border: 1px solid var(--walnut-border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 220, 175, 0.08), 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .zone-title {
+      font-size: 0.73rem;
+      color: var(--amber-glow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      letter-spacing: 0.04em;
+    }
+
+    .zone-title-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .item-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .draggable-item {
+      background: linear-gradient(180deg, #3a2417 0%, #22140d 100%);
+      border: 1px solid #6b452e;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.77rem;
+      color: var(--text-ivory);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s, border-color 0.12s, background 0.15s;
+    }
+
+    .draggable-item:hover {
+      border-color: var(--amber-glow);
+      background: linear-gradient(180deg, #472c1c 0%, #2a180f 100%);
+    }
+
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+
+    .item-svg-wrap {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .item-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================
+       Mahogany Workbench (Strictly 3 Horizontal Columns)
+       ========================================== */
+    .workbench {
+      flex: 1 0 auto;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(247, 201, 120, 0.18) 0%, transparent 68%),
+        repeating-linear-gradient(
+          0deg,
+          #3d2316 0px,
+          #311c11 12px,
+          #422618 24px
+        );
+      border: 2px solid #8c6030;
+      border-bottom: 4px solid #b38246;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 255px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 224, 178, 0.22);
+      position: relative;
+      z-index: 1;
+    }
+
+    .slots-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      min-height: 205px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .slots-container {
+        gap: 10px;
+      }
+    }
+
+    .work-slot {
+      background: radial-gradient(circle at 50% 85%, rgba(224, 164, 76, 0.08), rgba(14, 9, 6, 0.62));
+      border: 1.5px dashed #7a5238;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.2s;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 195px;
+    }
+
+    @media (min-width: 640px) {
+      .work-slot {
+        border-radius: 10px;
+        padding: 8px;
+      }
+    }
+
+    .work-slot.drag-over {
+      border-color: var(--amber-bright);
+      background: rgba(224, 164, 76, 0.2);
+      box-shadow: 0 0 16px rgba(224, 164, 76, 0.4);
+    }
+
+    .work-slot.occupied {
+      border-style: solid;
+      border-color: #966642;
+      background: linear-gradient(180deg, rgba(40, 24, 15, 0.94) 0%, rgba(20, 12, 8, 0.97) 100%);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Shaken & Stirred Visual Feedback */
+    .work-slot.shaker-shaken {
+      border-color: var(--frost-blue);
+      background: linear-gradient(180deg, rgba(24, 48, 62, 0.95) 0%, rgba(16, 33, 44, 0.98) 100%);
+      box-shadow: 0 0 16px rgba(124, 212, 245, 0.45), inset 0 0 14px rgba(124, 212, 245, 0.22);
+      animation: shake-idle 1.4s ease-in-out infinite;
+    }
+
+    .work-slot.shaker-shaken .vessel-header {
+      color: #a8ebff;
+      border-bottom-color: rgba(124, 212, 245, 0.35);
+    }
+
+    .work-slot.vessel-stirred {
+      border-color: #88d4c8;
+      box-shadow: 0 0 12px rgba(136, 212, 200, 0.3);
+    }
+
+    .work-slot.shaking-now {
+      animation: shake-vigorous 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }
+
+    @keyframes shake-vigorous {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-5px, -4px) rotate(-3.2deg); }
+      30% { transform: translate(5px, 3px) rotate(3.2deg); }
+      45% { transform: translate(-5px, 2px) rotate(-2.5deg); }
+      60% { transform: translate(5px, -3px) rotate(2.5deg); }
+      75% { transform: translate(-3px, 2px) rotate(-1.5deg); }
+      90% { transform: translate(3px, -2px) rotate(1.5deg); }
+    }
+
+    @keyframes shake-idle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-1.5px) rotate(-0.45deg); }
+      75% { transform: translateX(1.5px) rotate(0.45deg); }
+    }
+
+    .slot-placeholder {
+      margin: auto;
+      text-align: center;
+      font-size: 0.68rem;
+      line-height: 1.35;
+      color: #a8866b;
+      pointer-events: none;
+      padding: 0 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .slot-placeholder {
+        font-size: 0.74rem;
+      }
+    }
+
+    .vessel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 3px;
+      border-bottom: 1px solid #4d3222;
+      padding-bottom: 3px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      color: var(--amber-bright);
+      touch-action: none;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .vessel-header span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .vessel-header span:last-child {
+      flex-shrink: 0;
+      font-size: 0.64rem !important;
+    }
+
+    @media (min-width: 640px) {
+      .vessel-header {
+        font-size: 0.82rem;
+        padding-bottom: 4px;
+      }
+
+      .vessel-header span:last-child {
+        font-size: 0.7rem !important;
+      }
+    }
+
+    .vessel-visual-stage {
+      width: 100%;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+      background: radial-gradient(ellipse at 50% 88%, rgba(247, 201, 120, 0.14), transparent 72%);
+      border-radius: 6px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .vessel-visual-stage {
+        height: 82px;
+      }
+    }
+
+    .vessel-visual-stage svg {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+    }
+
+    .vessel-contents {
+      flex: 1 1 auto;
+      max-height: 88px;
+      overflow-y: auto;
+      font-size: 0.65rem;
+      padding: 2px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      touch-action: pan-y;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .vessel-contents {
+        font-size: 0.72rem;
+        padding: 3px 0;
+        gap: 3px;
+      }
+    }
+
+    .content-tag {
+      background: rgba(14, 9, 6, 0.68);
+      border: 1px solid rgba(117, 74, 47, 0.45);
+      padding: 2px 4px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .content-tag span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .content-tag span:last-child {
+      flex-shrink: 0;
+    }
+
+    .status-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 0.6rem;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(224, 164, 76, 0.18);
+      border: 1px solid rgba(224, 164, 76, 0.4);
+      color: var(--amber-bright);
+    }
+
+    @media (min-width: 640px) {
+      .status-pill {
+        font-size: 0.67rem;
+        padding: 1px 6px;
+      }
+    }
+
+    .status-pill.shaken-pill {
+      background: #1a4e66;
+      color: #b8f0ff;
+      border: 1px solid var(--frost-blue);
+      font-weight: bold;
+    }
+
+    .vessel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .vessel-actions button {
+      width: 100%;
+      padding: 4px 3px;
+      font-size: 0.66rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 640px) {
+      .vessel-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .vessel-actions button {
+        flex: 1;
+        width: auto;
+        padding: 5px 4px;
+        font-size: 0.72rem;
+      }
+    }
+
+    /* ==========================================
+       Illuminated Back-Bar Liquor Shelf
+       ========================================== */
+    .bottles-zone {
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(247, 195, 110, 0.18) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(24, 14, 9, 0.97) 0%, rgba(15, 9, 6, 0.99) 100%);
+      border: 1px solid #6b472b;
+      border-bottom: 3px solid #8c6030;
+      border-radius: 10px;
+      padding: 8px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 -4px 16px rgba(247, 195, 110, 0.12), 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .bottle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    @media (min-width: 480px) {
+      .bottle-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .bottle-grid {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+
+    .bottle-item {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 214, 145, 0.16), transparent 65%),
+        linear-gradient(180deg, #2e1c13 0%, #190f0a 100%);
+      border: 1px solid #66422b;
+      border-radius: 8px;
+      padding: 6px 5px;
+      text-align: center;
+      font-size: 0.74rem;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.15s;
+    }
+
+    .bottle-item:hover {
+      border-color: var(--amber-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(224, 164, 76, 0.25);
+    }
+
+    .bottle-svg-wrap {
+      width: 34px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bottle-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    }
+
+    .bottle-label {
+      background: linear-gradient(180deg, #f7efe0 0%, #e4d4b7 100%);
+      color: var(--ink-dark);
+      border: 1px solid #9c7a54;
+      border-radius: 3px;
+      padding: 2px 5px;
+      width: 100%;
+      font-weight: bold;
+      font-size: 0.71rem;
+      line-height: 1.2;
+      box-shadow: inset 0 0 0 1px rgba(156, 122, 84, 0.35);
+    }
+
+    .bottle-cat {
+      font-size: 0.6rem;
+      color: var(--amber-glow);
+      letter-spacing: 0.06em;
+    }
+
+    /* ==========================================
+       Drag Ghost & Modals
+       ========================================== */
+    #drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      background: linear-gradient(180deg, #f3ca82 0%, #c98a36 100%);
+      color: #1a1009;
+      border: 1px solid #fff0d4;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 3, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #281810 0%, #180f0a 100%);
+      border: 2px solid var(--amber-glow);
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-card h2 {
+      margin-top: 0;
+      color: var(--amber-bright);
+      letter-spacing: 0.14em;
+    }
+
+    .result-stats {
+      background: rgba(10, 6, 4, 0.75);
+      border: 1px solid var(--walnut-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 16px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .result-stats div span {
+      display: block;
+      font-size: 1.18rem;
+      font-weight: bold;
+      color: var(--amber-bright);
+      margin-top: 4px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       Pre-Game Title / Home Screen
+       ========================================== -->
+  <section class="home-screen" id="home-screen" aria-label="ホーム画面">
+    <div class="home-card">
+      <div class="home-sign-tag sans">AUTHENTIC BAR TIME-ATTACK</div>
+      <h2 class="home-title">LAST CALL</h2>
+      <p class="home-subtitle">琥珀のカウンターで、今夜最後の注文に応えろ</p>
+
+      <div class="home-emblem" aria-hidden="true">
+        <svg viewBox="0 0 80 64">
+          <polygon points="14,10 66,10 40,36" fill="rgba(247,201,120,0.22)" stroke="#f7c978" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="40" y1="36" x2="40" y2="55" stroke="#f7c978" stroke-width="2.4"/>
+          <ellipse cx="40" cy="56" rx="16" ry="3.5" fill="none" stroke="#f7c978" stroke-width="2"/>
+          <line x1="52" y1="15" x2="64" y2="5" stroke="#f3ead8" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="55" cy="12" r="4.5" fill="#7c9638" stroke="#364512" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="home-brief sans">
+        <div><strong>制限時間3分</strong>の間に、客のオーダーに合わせてカクテルを調合・提供するタイムアタックです。</div>
+        <div style="margin-top:6px;">
+          ・グラスや器具を<strong>ドラッグ（またはタップ）</strong>で3列の作業台へ配置<br />
+          ・ボトルをドラッグして注ぎ、<strong>バースプーン</strong>でステア、<strong>シェイカー</strong>でシェイク<br />
+          ・シェイカーやミキシンググラスのヘッダーをグラスへドラッグすると<strong>濾して注ぐ</strong>ことができます
+        </div>
+      </div>
+
+      <div class="home-actions sans">
+        <button id="home-start-btn" class="home-start-btn" type="button">営業を開始する</button>
+        <div class="home-sub-row">
+          <button id="home-recipe-btn" class="secondary" type="button" style="padding:8px 12px;">レシピ確認</button>
+          <button id="home-sound-btn" class="secondary icon-btn" type="button" title="効果音・BGMオン/オフ" style="padding:8px 12px;">🔊</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <header>
+    <div class="title-group">
+      <h1>LAST CALL</h1>
+      <span class="badge sans">ACT I : GIN</span>
+    </div>
+    <div class="hud-group sans">
+      <div class="stat-box">TIME <span id="timer-display">03:00</span></div>
+      <div class="stat-box">SCORE <span id="score-display">0</span></div>
+      <button id="sound-btn" class="secondary icon-btn" type="button" title="効果音・BGMオン/オフ">🔊</button>
+      <button id="home-btn" class="secondary" type="button">ホーム</button>
+      <button id="start-btn" type="button">営業開始</button>
+    </div>
+  </header>
+
+  <section class="customer-area">
+    <!-- Authentic Bar Arched Mirror & Pendant Light Backdrop -->
+    <svg class="bar-backdrop-svg" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="0%" r="70%">
+          <stop offset="0%" stop-color="#ffd280" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#ffd280" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="mirrorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2e1d14" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#0f0805" stop-opacity="0.9" />
+        </linearGradient>
+      </defs>
+      <path d="M 110 120 L 110 42 A 65 42 0 0 1 240 42 L 240 120 Z" fill="url(#mirrorGrad)" stroke="#78512a" stroke-width="2" />
+      <path d="M 335 120 L 335 38 A 65 42 0 0 1 465 38 L 465 120 Z" fill="url(#mirrorGrad)" stroke="#78512a" stroke-width="2" />
+      <path d="M 560 120 L 560 42 A 65 42 0 0 1 690 42 L 690 120 Z" fill="url(#mirrorGrad)" stroke="#78512a" stroke-width="2" />
+      <polygon points="175,0 115,120 235,120" fill="url(#lampGlow)" />
+      <polygon points="400,0 340,120 460,120" fill="url(#lampGlow)" />
+      <polygon points="625,0 565,120 685,120" fill="url(#lampGlow)" />
+      <path d="M 163 14 Q 175 4 187 14 Z" fill="#b88440" />
+      <path d="M 388 14 Q 400 4 412 14 Z" fill="#b88440" />
+      <path d="M 613 14 Q 625 4 637 14 Z" fill="#b88440" />
+    </svg>
+
+    <!-- Stylized Patron Illustration Seated at Counter -->
+    <div class="patron-stage" id="patron-portrait" title="お客様"></div>
+
+    <div class="order-slip">
+      <div class="order-header sans">
+        <span id="order-number">ORDER SLIP #--</span>
+        <span id="elapsed-display">経過: 0秒</span>
+      </div>
+      <div class="order-text" id="order-text">「営業を開始する」を押してカウンターを開店してください</div>
+      <div class="order-hint sans" id="order-hint">※グラス・器具をカウンター枠へドラッグ＆ドロップ（またはタップ）して調合します</div>
+    </div>
+
+    <div class="pour-selector sans">
+      <span>メジャー注ぎ量</span>
+      <div class="pour-btns">
+        <button class="pour-btn" type="button" data-ml="15">15ml</button>
+        <button class="pour-btn active" type="button" data-ml="30">30ml</button>
+        <button class="pour-btn" type="button" data-ml="45">45ml</button>
+        <button class="pour-btn" type="button" data-ml="90">90ml</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="feedback-bar sans">
+    <span id="feedback-text">開店準備完了：グラスを配置し、材料を注いでカクテルをお作りください。</span>
+    <div class="score-badges">
+      <span class="combo-pill" id="combo-display" style="display:none;">0 COMBO</span>
+      <span id="served-count">提供数: 0杯</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- Glass & Tools Shelf -->
+    <div class="shelf-row">
+      <div class="zone-box">
+        <div class="zone-title sans"><span>グラス置き場（ドラッグ or タップ）</span></div>
+        <div class="item-grid sans" id="glass-shelf"></div>
+      </div>
+      <div class="zone-box">
+        <div class="zone-title sans"><span>器具・氷・ガーニッシュ</span></div>
+        <div class="item-grid sans" id="tool-shelf"></div>
+      </div>
+    </div>
+
+    <!-- Mahogany Counter Workbench -->
+    <section class="workbench">
+      <div class="zone-title sans">
+        <span class="zone-title-label">バーカウンター作業台（シェイカー・ミキシンググラスから別グラスへドラッグで濾して注ぐ）</span>
+        <button class="secondary" id="recipe-book-btn" type="button" style="padding:3px 10px;font-size:0.72rem;">レシピ帳</button>
+      </div>
+      <div class="slots-container sans" id="work-slots">
+        <div class="work-slot" data-slot="0"><div class="slot-placeholder">グラス / 器具をドロップ</div></div>
+        <div class="work-slot" data-slot="1"><div class="slot-placeholder">グラス / 器具をドロップ</div></div>
+        <div class="work-slot" data-slot="2"><div class="slot-placeholder">グラス / 器具をドロップ</div></div>
+      </div>
+    </section>
+
+    <!-- Back-shelf Liquor & Mixer Bottles -->
+    <section class="bottles-zone">
+      <div class="zone-title sans"><span>バックバー ボトルラック（カウンター上のグラス・器具へドラッグして注ぐ）</span></div>
+      <div class="bottle-grid sans" id="bottle-shelf"></div>
+    </section>
+  </main>
+
+  <div id="drag-ghost" class="sans"></div>
+
+  <!-- End-of-shift Results Modal -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card">
+      <h2>LAST CALL - 閉店</h2>
+      <p class="sans" style="font-size:0.84rem;color:var(--text-muted);">本日の営業成績レポート</p>
+      <div class="result-stats sans">
+        <div>トータルスコア<span id="res-score">0 pt</span></div>
+        <div>提供杯数<span id="res-count">0 杯</span></div>
+        <div>平均精度<span id="res-avg">0 %</span></div>
+        <div>バーテンダー評価<span id="res-rank">-</span></div>
+      </div>
+      <div class="result-actions sans">
+        <button id="restart-btn" type="button" style="width:100%;padding:10px;font-size:0.95rem;">もう一度営業する</button>
+        <button id="result-home-btn" class="secondary" type="button" style="width:100%;padding:10px;font-size:0.88rem;">ホーム画面に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe Book Modal -->
+  <div class="modal-overlay" id="recipe-modal">
+    <div class="modal-card" style="text-align:left;max-width:480px;">
+      <h2 style="text-align:center;">ジン編 カクテルレシピ帳</h2>
+      <div id="recipe-list-content" class="sans" style="font-size:0.8rem;line-height:1.55;max-height:60dvh;overflow-y:auto;"></div>
+      <button id="close-recipe-btn" type="button" style="width:100%;margin-top:12px;">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Custom SVG Artwork & Liquid Renderer
+    // ==========================================
+    const PATRON_SVGS = [
+      `<svg viewBox="0 0 80 90" aria-hidden="true">
+        <defs>
+          <linearGradient id="suit1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c3532"/>
+            <stop offset="100%" stop-color="#1c1816"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 90 C14 66, 26 60, 40 60 C54 60, 66 66, 68 90 Z" fill="url(#suit1)" stroke="#6e5a47" stroke-width="1"/>
+        <polygon points="34,60 40,78 46,60" fill="#efe6d5"/>
+        <polygon points="38,62 42,62 41,77 39,77" fill="#8f2d2d"/>
+        <rect x="35" y="48" width="10" height="14" rx="4" fill="#d9b28c"/>
+        <ellipse cx="40" cy="36" rx="13" ry="15" fill="#e6c09a"/>
+        <path d="M27 33 C27 20, 53 20, 53 33 C51 26, 29 26, 27 33 Z" fill="#2b211b"/>
+        <path d="M25 24 Q40 16 55 24 L52 27 Q40 21 28 27 Z" fill="#4a3728"/>
+        <circle cx="35" cy="36" r="1.4" fill="#231710"/>
+        <circle cx="45" cy="36" r="1.4" fill="#231710"/>
+        <path d="M36 43 Q40 45 44 43" stroke="#7a4c36" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      `<svg viewBox="0 0 80 90" aria-hidden="true">
+        <defs>
+          <linearGradient id="dress2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6e2331"/>
+            <stop offset="100%" stop-color="#361018"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 90 C17 67, 27 61, 40 61 C53 61, 63 67, 66 90 Z" fill="url(#dress2)" stroke="#b87b56" stroke-width="1"/>
+        <path d="M29 63 Q40 70 51 63" stroke="#f5ead6" stroke-width="1.8" stroke-dasharray="2 2" fill="none"/>
+        <rect x="36" y="48" width="8" height="14" rx="4" fill="#edd0b4"/>
+        <path d="M24 34 C22 20, 58 20, 56 34 C58 46, 54 54, 49 54 L31 54 C26 54, 22 46, 24 34 Z" fill="#291914"/>
+        <ellipse cx="40" cy="36" rx="12" ry="14" fill="#f2d5b8"/>
+        <path d="M28 31 Q38 22 52 31 C48 25, 32 25, 28 31 Z" fill="#291914"/>
+        <circle cx="35.5" cy="36" r="1.4" fill="#231710"/>
+        <circle cx="44.5" cy="36" r="1.4" fill="#231710"/>
+        <path d="M37 43 Q40 45.5 43 43" stroke="#a83244" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      `<svg viewBox="0 0 80 90" aria-hidden="true">
+        <path d="M10 90 C13 65, 25 59, 40 59 C55 59, 67 65, 70 90 Z" fill="#6b563e" stroke="#9e8260" stroke-width="1"/>
+        <polygon points="32,59 40,76 48,59" fill="#261d17"/>
+        <rect x="35" y="48" width="10" height="13" rx="4" fill="#cfa680"/>
+        <ellipse cx="40" cy="36" rx="13" ry="14.5" fill="#d9b18c"/>
+        <path d="M27 33 C28 21, 52 21, 53 33 C49 27, 31 27, 27 33 Z" fill="#473c35"/>
+        <circle cx="35" cy="36" r="1.4" fill="#231710"/>
+        <circle cx="45" cy="36" r="1.4" fill="#231710"/>
+        <path d="M36 43 L44 43" stroke="#6e4733" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`
+    ];
+
+    const ITEM_SVGS = {
+      tumbler: `<svg viewBox="0 0 36 36"><path d="M8 7 L28 7 L25 30 C25 31 24 32 22 32 L14 32 C12 32 11 31 11 30 Z" fill="rgba(215,238,248,0.18)" stroke="#d9eef7" stroke-width="1.8"/><line x1="10" y1="25" x2="26" y2="25" stroke="rgba(217,238,247,0.45)" stroke-width="1.2"/></svg>`,
+      highball: `<svg viewBox="0 0 36 36"><path d="M11 4 L25 4 L23.5 32 C23.5 33 22.5 33.5 21.5 33.5 L14.5 33.5 C13.5 33.5 12.5 33 12.5 32 Z" fill="rgba(215,238,248,0.18)" stroke="#d9eef7" stroke-width="1.8"/><line x1="12" y1="28" x2="24" y2="28" stroke="rgba(217,238,247,0.45)" stroke-width="1.2"/></svg>`,
+      cocktail: `<svg viewBox="0 0 36 36"><polygon points="6,7 30,7 18,20" fill="rgba(215,238,248,0.2)" stroke="#e4f4fc" stroke-width="1.8" stroke-linejoin="round"/><line x1="18" y1="20" x2="18" y2="31" stroke="#e4f4fc" stroke-width="1.8"/><ellipse cx="18" cy="32" rx="7" ry="2" fill="none" stroke="#e4f4fc" stroke-width="1.6"/></svg>`,
+      mixing_glass: `<svg viewBox="0 0 36 36"><path d="M9 6 L27 6 L25 31 L11 31 Z" fill="rgba(210,235,245,0.16)" stroke="#cfe6f2" stroke-width="1.8"/><path d="M13 11 L23 26 M23 11 L13 26" stroke="rgba(207,230,242,0.35)" stroke-width="1"/></svg>`,
+      shaker: `<svg viewBox="0 0 36 36"><defs><linearGradient id="steelTool" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8c9ba5"/><stop offset="50%" stop-color="#e3edf2"/><stop offset="100%" stop-color="#6d7b85"/></linearGradient></defs><rect x="15" y="3" width="6" height="4" rx="1" fill="url(#steelTool)"/><path d="M12 7 L24 7 L26 12 L10 12 Z" fill="url(#steelTool)"/><path d="M10 12 L26 12 L23.5 32 L12.5 32 Z" fill="url(#steelTool)" stroke="#4c5861" stroke-width="1"/></svg>`,
+      jigger: `<svg viewBox="0 0 36 36"><polygon points="10,6 26,6 19,19 17,19" fill="#d0dce3" stroke="#667580" stroke-width="1.2"/><polygon points="17,19 19,19 24,31 12,31" fill="#b4c3cc" stroke="#667580" stroke-width="1.2"/></svg>`,
+      bar_spoon: `<svg viewBox="0 0 36 36"><line x1="18" y1="4" x2="18" y2="25" stroke="#dce7ed" stroke-width="2" stroke-dasharray="3 1.5"/><ellipse cx="18" cy="29" rx="4" ry="5" fill="#c7d6de" stroke="#667580" stroke-width="1.2"/></svg>`,
+      ice: `<svg viewBox="0 0 36 36"><rect x="7" y="11" width="13" height="13" rx="2.5" fill="rgba(186,236,255,0.55)" stroke="#dff7ff" stroke-width="1.4"/><rect x="16" y="15" width="13" height="13" rx="2.5" fill="rgba(155,222,250,0.65)" stroke="#ffffff" stroke-width="1.4"/></svg>`,
+      lime_wedge: `<svg viewBox="0 0 36 36"><path d="M7 22 A13 13 0 0 1 29 22 Z" fill="#58a832" stroke="#2d6614" stroke-width="1.4"/><path d="M10 21 A10 10 0 0 1 26 21 Z" fill="#a8e86b"/></svg>`,
+      olive: `<svg viewBox="0 0 36 36"><line x1="8" y1="28" x2="28" y2="8" stroke="#e8cfa2" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="18" cy="18" rx="6.5" ry="5" transform="rotate(-45 18 18)" fill="#7a9438" stroke="#455719" stroke-width="1.2"/><circle cx="20.5" cy="15.5" r="1.8" fill="#c9382e"/></svg>`
+    };
+
+    const BOTTLE_SVGS = {
+      gin: `<svg viewBox="0 0 40 52"><rect x="16" y="3" width="8" height="6" rx="1" fill="#c99846"/><path d="M16 9 L24 9 L28 18 L28 47 C28 49 26 50 24 50 L16 50 C14 50 12 49 12 47 L12 18 Z" fill="#235c4b" stroke="#6ec4a7" stroke-width="1.2"/><rect x="14" y="23" width="12" height="16" rx="1" fill="#f5ebd6"/></svg>`,
+      tonic: `<svg viewBox="0 0 40 52"><rect x="17" y="4" width="6" height="5" rx="1" fill="#d4af37"/><path d="M17 9 L23 9 L27 20 L27 47 C27 49 25 50 23 50 L17 50 C15 50 13 49 13 47 L13 20 Z" fill="rgba(180,228,247,0.45)" stroke="#b8e6fa" stroke-width="1.2"/><rect x="14.5" y="25" width="11" height="13" rx="1" fill="#1e4b6e"/></svg>`,
+      soda: `<svg viewBox="0 0 40 52"><rect x="17" y="4" width="6" height="5" rx="1" fill="#7ab8d9"/><path d="M17 9 L23 9 L27 20 L27 47 C27 49 25 50 23 50 L17 50 C15 50 13 49 13 47 L13 20 Z" fill="rgba(210,242,255,0.4)" stroke="#dff5ff" stroke-width="1.2"/><rect x="14.5" y="25" width="11" height="13" rx="1" fill="#f2f8fc"/></svg>`,
+      dry_vermouth: `<svg viewBox="0 0 40 52"><rect x="16.5" y="3" width="7" height="7" rx="1" fill="#8f2929"/><path d="M16.5 10 L23.5 10 L27 19 L27 48 L13 48 L13 19 Z" fill="#294726" stroke="#7da878" stroke-width="1.2"/><rect x="14.5" y="23" width="11" height="16" rx="1" fill="#f7eedc"/></svg>`,
+      lemon_juice: `<svg viewBox="0 0 40 52"><rect x="17" y="4" width="6" height="6" rx="1" fill="#e8c838"/><path d="M17 10 L23 10 L26 20 L26 48 L14 48 L14 20 Z" fill="rgba(247,224,92,0.55)" stroke="#fae87d" stroke-width="1.2"/><rect x="15" y="25" width="10" height="12" rx="1" fill="#fff9db"/></svg>`,
+      lime_juice: `<svg viewBox="0 0 40 52"><rect x="17" y="4" width="6" height="6" rx="1" fill="#5eb336"/><path d="M17 10 L23 10 L26 20 L26 48 L14 48 L14 20 Z" fill="rgba(130,217,82,0.55)" stroke="#a8eb7f" stroke-width="1.2"/><rect x="15" y="25" width="10" height="12" rx="1" fill="#eefbe6"/></svg>`,
+      syrup: `<svg viewBox="0 0 40 52"><rect x="16.5" y="4" width="7" height="5" rx="1" fill="#c98838"/><path d="M16.5 9 L23.5 9 L27 19 L27 48 L13 48 L13 19 Z" fill="rgba(219,154,68,0.62)" stroke="#f0be73" stroke-width="1.2"/><rect x="14.5" y="24" width="11" height="14" rx="1" fill="#f5e6cc"/></svg>`
+    };
+
+    const INGREDIENT_COLORS = {
+      gin: [220, 240, 248, 0.42],
+      tonic: [215, 244, 255, 0.48],
+      soda: [225, 248, 255, 0.42],
+      dry_vermouth: [232, 224, 172, 0.55],
+      lemon_juice: [248, 232, 110, 0.68],
+      lime_juice: [176, 235, 120, 0.65],
+      syrup: [238, 198, 120, 0.58]
+    };
+
+    function getTotalVolume(vessel) {
+      return Object.values(vessel.contents).reduce((a, b) => a + b, 0);
+    }
+
+    function computeLiquidStyle(vessel) {
+      const entries = Object.entries(vessel.contents);
+      if (entries.length === 0) {
+        return { fill: "rgba(215, 240, 250, 0.15)", hasBubbles: false };
+      }
+      let r = 0, g = 0, b = 0, a = 0, total = 0;
+      let hasBubbles = false;
+      entries.forEach(([id, ml]) => {
+        if (id === "tonic" || id === "soda") hasBubbles = true;
+        const col = INGREDIENT_COLORS[id] || [220, 235, 245, 0.5];
+        r += col[0] * ml;
+        g += col[1] * ml;
+        b += col[2] * ml;
+        a += col[3] * ml;
+        total += ml;
+      });
+      r = Math.round(r / total);
+      g = Math.round(g / total);
+      b = Math.round(b / total);
+      a = Math.min(0.85, Math.max(0.42, a / total)).toFixed(2);
+      return { fill: `rgba(${r}, ${g}, ${b}, ${a})`, hasBubbles };
+    }
+
+    function renderVesselGraphicSVG(vessel) {
+      const vol = getTotalVolume(vessel);
+      const maxVol = (vessel.id === "cocktail" || vessel.id === "jigger") ? 90 : 180;
+      const ratio = Math.min(1, vol / maxVol);
+      const { fill, hasBubbles } = computeLiquidStyle(vessel);
+      const clipId = `clip_${String(vessel.uid).replace(/[^a-zA-Z0-9_]/g, "_")}`;
+
+      const iceLayer = vessel.hasIce
+        ? `<g opacity="0.82">
+             <rect x="33" y="42" width="14" height="14" rx="2.5" fill="rgba(215,246,255,0.65)" stroke="#ffffff" stroke-width="1"/>
+             <rect x="49" y="38" width="14" height="14" rx="2.5" transform="rotate(12 49 38)" fill="rgba(195,238,255,0.6)" stroke="#ffffff" stroke-width="1"/>
+           </g>`
+        : "";
+
+      const bubblesLayer = (hasBubbles && vol > 0)
+        ? `<g fill="#ffffff" opacity="0.75">
+             <circle cx="40" cy="52" r="1.4"/><circle cx="48" cy="44" r="1.2"/>
+             <circle cx="55" cy="50" r="1.5"/><circle cx="44" cy="36" r="1.1"/>
+           </g>`
+        : "";
+
+      const garnishLayer = vessel.garnish === "lime_wedge"
+        ? `<g transform="translate(56, 8) rotate(22)">
+             <path d="M0 14 A12 12 0 0 1 24 14 Z" fill="#58a832" stroke="#285911" stroke-width="1.2"/>
+             <path d="M3 13 A9 9 0 0 1 21 13 Z" fill="#b4f075"/>
+           </g>`
+        : vessel.garnish === "olive"
+          ? `<g>
+               <line x1="36" y1="32" x2="66" y2="8" stroke="#f0d7a8" stroke-width="1.6" stroke-linecap="round"/>
+               <ellipse cx="49" cy="21" rx="5.5" ry="4" transform="rotate(-38 49 21)" fill="#7c9638" stroke="#415216" stroke-width="1"/>
+               <circle cx="51" cy="19.5" r="1.5" fill="#cf382d"/>
+             </g>`
+          : "";
+
+      if (vessel.id === "cocktail") {
+        const topY = 16 + (1 - ratio) * 28;
+        return `<svg viewBox="0 0 100 84">
+          <defs><clipPath id="${clipId}"><polygon points="22,16 78,16 50,46"/></clipPath></defs>
+          <g clip-path="url(#${clipId})">
+            ${vol > 0 ? `<rect x="18" y="${topY}" width="64" height="34" fill="${fill}"/>` : ""}
+            ${iceLayer}
+            ${bubblesLayer}
+          </g>
+          <polygon points="22,16 78,16 50,46" fill="rgba(225,245,255,0.12)" stroke="#e6f5fc" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="50" y1="46" x2="50" y2="74" stroke="#e6f5fc" stroke-width="2.2"/>
+          <ellipse cx="50" cy="75" rx="16" ry="3.5" fill="rgba(225,245,255,0.2)" stroke="#e6f5fc" stroke-width="1.8"/>
+          ${garnishLayer}
+        </svg>`;
+      }
+
+      if (vessel.id === "shaker") {
+        const shakerGlow = vessel.isShaken && vol > 0 ? "#8ce0ff" : "#dce8ef";
+        return `<svg viewBox="0 0 100 84">
+          <defs>
+            <linearGradient id="shakerMetal_${clipId}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7d8d96"/>
+              <stop offset="45%" stop-color="${shakerGlow}"/>
+              <stop offset="100%" stop-color="#616f78"/>
+            </linearGradient>
+          </defs>
+          <rect x="43" y="6" width="14" height="8" rx="2" fill="url(#shakerMetal_${clipId})" stroke="#434f57" stroke-width="1.2"/>
+          <path d="M35 14 L65 14 L69 24 L31 24 Z" fill="url(#shakerMetal_${clipId})" stroke="#434f57" stroke-width="1.2"/>
+          <path d="M31 24 L69 24 L63 75 L37 75 Z" fill="url(#shakerMetal_${clipId})" stroke="#434f57" stroke-width="1.4"/>
+          <line x1="33" y1="36" x2="67" y2="36" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+        </svg>`;
+      }
+
+      if (vessel.id === "highball" || vessel.id === "mixing_glass") {
+        const topY = 12 + (1 - ratio) * 58;
+        const strokeCol = vessel.isStirred ? "#9ef0e1" : "#dcf0fa";
+        return `<svg viewBox="0 0 100 84">
+          <defs><clipPath id="${clipId}"><path d="M33 10 L67 10 L64 73 L36 73 Z"/></clipPath></defs>
+          <g clip-path="url(#${clipId})">
+            ${vol > 0 ? `<rect x="30" y="${topY}" width="40" height="65" fill="${fill}"/>` : ""}
+            ${iceLayer}
+            ${bubblesLayer}
+          </g>
+          <path d="M33 10 L67 10 L64 73 C64 75 62 76 60 76 L40 76 C38 76 36 75 36 73 Z" fill="rgba(220,242,252,0.1)" stroke="${strokeCol}" stroke-width="2"/>
+          <line x1="37" y1="69" x2="63" y2="69" stroke="rgba(220,242,252,0.45)" stroke-width="1.5"/>
+          ${garnishLayer}
+        </svg>`;
+      }
+
+      if (vessel.id === "jigger") {
+        const topY = 14 + (1 - ratio) * 28;
+        return `<svg viewBox="0 0 100 84">
+          <defs><clipPath id="${clipId}"><polygon points="32,14 68,14 52,44 48,44"/></clipPath></defs>
+          <g clip-path="url(#${clipId})">
+            ${vol > 0 ? `<rect x="30" y="${topY}" width="40" height="32" fill="${fill}"/>` : ""}
+          </g>
+          <polygon points="32,14 68,14 52,44 48,44" fill="rgba(210,224,232,0.25)" stroke="#cad8e0" stroke-width="1.8"/>
+          <polygon points="48,44 52,44 62,72 38,72" fill="#9fb0ba" stroke="#cad8e0" stroke-width="1.8"/>
+        </svg>`;
+      }
+
+      const topY = 20 + (1 - ratio) * 48;
+      return `<svg viewBox="0 0 100 84">
+        <defs><clipPath id="${clipId}"><path d="M27 18 L73 18 L68 71 L32 71 Z"/></clipPath></defs>
+        <g clip-path="url(#${clipId})">
+          ${vol > 0 ? `<rect x="24" y="${topY}" width="52" height="55" fill="${fill}"/>` : ""}
+          ${iceLayer}
+          ${bubblesLayer}
+        </g>
+        <path d="M27 18 L73 18 L68 71 C68 73.5 66 75 63 75 L37 75 C34 75 32 73.5 32 71 Z" fill="rgba(220,242,252,0.12)" stroke="#e2f2fa" stroke-width="2"/>
+        <line x1="33" y1="66" x2="67" y2="66" stroke="rgba(220,242,252,0.5)" stroke-width="1.8"/>
+        <path d="M36 52 L43 64 M50 52 L50 64 M64 52 L57 64" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+        ${garnishLayer}
+      </svg>`;
+    }
+
+    // ==========================================
+    // 2. Master Data & Recipes
+    // ==========================================
+    const GLASSES = [
+      { id: "tumbler", name: "タンブラー", icon: "🥃" },
+      { id: "highball", name: "ハイボールグラス", icon: "🥛" },
+      { id: "cocktail", name: "カクテルグラス", icon: "🍸" }
+    ];
+
+    const TOOLS_AND_EXTRAS = [
+      { id: "mixing_glass", name: "ミキシンググラス", type: "vessel", icon: "🫙" },
+      { id: "shaker", name: "シェイカー", type: "vessel", icon: "🥫" },
+      { id: "jigger", name: "メジャーカップ", type: "vessel", icon: "⏳" },
+      { id: "bar_spoon", name: "バースプーン", type: "action", icon: "🥄" },
+      { id: "ice", name: "氷", type: "addon", icon: "🧊" },
+      { id: "lime_wedge", name: "ライム(飾り)", type: "garnish", icon: "🍋" },
+      { id: "olive", name: "オリーブ", type: "garnish", icon: "🫒" }
+    ];
+
+    const INGREDIENTS = [
+      { id: "gin", name: "ドライジン", cat: "BASE SPIRIT", icon: "🍾" },
+      { id: "tonic", name: "トニック", cat: "MIXER", icon: "🫧" },
+      { id: "soda", name: "ソーダ", cat: "MIXER", icon: "💧" },
+      { id: "dry_vermouth", name: "ドライベルモット", cat: "VERMOUTH", icon: "🍷" },
+      { id: "lemon_juice", name: "レモンジュース", cat: "CITRUS", icon: "🍋" },
+      { id: "lime_juice", name: "ライムジュース", cat: "CITRUS", icon: "🍈" },
+      { id: "syrup", name: "シロップ", cat: "SWEET", icon: "🍯" }
+    ];
+
+    const RECIPES = {
+      gin_tonic: {
+        id: "gin_tonic",
+        name: "ジントニック",
+        allowedGlasses: ["tumbler", "highball"],
+        requiresIce: true,
+        ingredients: { gin: 45, tonic: 90 },
+        method: "build",
+        garnish: "lime_wedge",
+        description: "氷を入れたタンブラー/ハイボールにジン45ml・トニック90mlを注ぎ軽くステア、ライムを飾る。"
+      },
+      dry_martini: {
+        id: "dry_martini",
+        name: "ドライマティーニ",
+        allowedGlasses: ["cocktail"],
+        requiresIce: false,
+        ingredients: { gin: 45, dry_vermouth: 15 },
+        method: "stir_strain",
+        garnish: "olive",
+        description: "ミキシンググラスに氷・ジン45ml・ドライベルモット15mlを入れてステアし、カクテルグラスへ濾して注ぎ、オリーブを飾る。"
+      },
+      gin_fizz: {
+        id: "gin_fizz",
+        name: "ジンフィズ",
+        allowedGlasses: ["tumbler"],
+        requiresIce: true,
+        ingredients: { gin: 45, lemon_juice: 15, syrup: 15, soda: 90 },
+        method: "shake_top_soda",
+        garnish: null,
+        description: "シェイカーに氷・ジン45ml・レモン15ml・シロップ15mlを入れてシェイクし、氷入りタンブラーへ濾して注ぎ、ソーダ90mlで満たす。"
+      },
+      gimlet: {
+        id: "gimlet",
+        name: "ギムレット",
+        allowedGlasses: ["cocktail"],
+        requiresIce: false,
+        ingredients: { gin: 45, lime_juice: 15, syrup: 15 },
+        method: "shake_strain",
+        garnish: null,
+        description: "シェイカーに氷・ジン45ml・ライムジュース15ml・シロップ15mlを入れてシェイクし、カクテルグラスへ濾して注ぐ。"
+      }
+    };
+
+    const ORDER_TEMPLATES = [
+      { recipeId: "gin_tonic", text: "「ジントニックをひとつ頼むよ」", note: "標準レシピ", mods: {} },
+      { recipeId: "gin_tonic", text: "「ジントニック、ジンを少し濃いめ（+15ml）で」", note: "ジン +15ml", mods: { gin: 15 } },
+      { recipeId: "dry_martini", text: "「ドライマティーニをお願い」", note: "標準レシピ", mods: {} },
+      { recipeId: "dry_martini", text: "「ドライマティーニを極辛口で。ベルモットは無しにしてくれ」", note: "ベルモット抜き", mods: { dry_vermouth: -15 } },
+      { recipeId: "gin_fizz", text: "「ジンフィズをひとつ」", note: "標準レシピ", mods: {} },
+      { recipeId: "gin_fizz", text: "「ジンフィズ、少し甘め（シロップ+15ml）で頼む」", note: "シロップ +15ml", mods: { syrup: 15 } },
+      { recipeId: "gimlet", text: "「ギムレットをください」", note: "標準レシピ", mods: {} },
+      { recipeId: "gimlet", text: "「ギムレットをライム強め（+15ml）で頼むよ」", note: "ライム +15ml", mods: { lime_juice: 15 } }
+    ];
+
+    // ==========================================
+    // 3. Web Audio Sound Effects & Jazz Lounge BGM
+    // ==========================================
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      bgmTimer: null,
+      bgmStep: 0,
+      bgmPlaying: false,
+
+      // Calm Jazz / Bar Lounge Chord Progression: Dm9 -> G13 -> Cmaj7 -> A7alt
+      // Frequencies in Hz for smooth warm Rhodes-like chords & gentle walking bass
+      loungeBars: [
+        {
+          bass: [146.83, 196.00, 220.00, 174.61], // D3, G3, A3, F3
+          chords: [293.66, 349.23, 440.00, 523.25, 659.25] // D4, F4, A4, C5, E5 (Dm9)
+        },
+        {
+          bass: [196.00, 246.94, 164.81, 174.61], // G3, B3, E3, F3
+          chords: [246.94, 349.23, 440.00, 523.25, 659.25] // B3, F4, A4, C5, E5 (G13)
+        },
+        {
+          bass: [130.81, 164.81, 196.00, 220.00], // C3, E3, G3, A3
+          chords: [261.63, 329.63, 392.00, 493.88, 587.33] // C4, E4, G4, B4, D5 (Cmaj9)
+        },
+        {
+          bass: [220.00, 196.00, 185.00, 174.61], // A3, G3, F#3, F3
+          chords: [220.00, 277.18, 349.23, 415.30, 523.25] // A3, C#4, F4, G#4, C5 (A7alt)
+        }
+      ],
+
+      getContext() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (_err) {
+          return null;
+        }
+      },
+
+      playTone(freq, duration, type = "sine", gainVal = 0.08, delay = 0, cutoffHz = null) {
+        const ctx = this.getContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainVal), now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          if (cutoffHz) {
+            const filter = ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(cutoffHz, now);
+            osc.connect(filter);
+            filter.connect(gain);
+          } else {
+            osc.connect(gain);
+          }
+
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        } catch (_err) {
+          // Ignore audio errors on restricted devices
+        }
+      },
+
+      playLoungeBeat() {
+        if (!this.enabled || !this.bgmPlaying) return;
+        const ctx = this.getContext();
+        if (!ctx) return;
+
+        const barIdx = Math.floor(this.bgmStep / 4) % this.loungeBars.length;
+        const beatInBar = this.bgmStep % 4;
+        const bar = this.loungeBars[barIdx];
+
+        // Gentle upright-style bass note on each beat
+        const bassFreq = bar.bass[beatInBar];
+        this.playTone(bassFreq, 0.58, "sine", 0.032, 0, 420);
+
+        // Warm soft lounge chord pad on beat 0 and subtle comp on beat 2
+        if (beatInBar === 0 || beatInBar === 2) {
+          const chordGain = beatInBar === 0 ? 0.011 : 0.0065;
+          const chordDur = beatInBar === 0 ? 1.35 : 0.75;
+          bar.chords.forEach((freq, idx) => {
+            this.playTone(freq, chordDur, "triangle", chordGain, idx * 0.025, 1150);
+          });
+        }
+
+        this.bgmStep++;
+      },
+
+      startLoungeBGM() {
+        if (!this.enabled) return;
+        this.getContext();
+        this.bgmPlaying = true;
+        if (this.bgmTimer) return;
+        this.playLoungeBeat();
+        // ~84 BPM gentle bar-lounge tempo (approx 715ms per beat)
+        this.bgmTimer = setInterval(() => {
+          this.playLoungeBeat();
+        }, 715);
+      },
+
+      stopLoungeBGM() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      },
+
+      playIce() {
+        this.playTone(1760, 0.06, "triangle", 0.06, 0);
+        this.playTone(2340, 0.07, "sine", 0.05, 0.045);
+      },
+
+      playPour() {
+        this.playTone(420, 0.09, "sine", 0.05, 0);
+        this.playTone(540, 0.08, "sine", 0.04, 0.05);
+      },
+
+      playStir() {
+        for (let i = 0; i < 4; i++) {
+          this.playTone(980 + i * 110, 0.05, "sine", 0.04, i * 0.055);
+        }
+      },
+
+      playShake() {
+        for (let i = 0; i < 5; i++) {
+          this.playTone(320 + (i % 2) * 140, 0.055, "square", 0.035, i * 0.06);
+        }
+      },
+
+      playServe(isPerfect = false) {
+        this.playTone(880, 0.16, "sine", 0.08, 0);
+        this.playTone(1318.5, 0.24, "sine", 0.08, 0.08);
+        if (isPerfect) {
+          this.playTone(1760, 0.3, "triangle", 0.07, 0.16);
+        }
+      }
+    };
+
+    let gameState = {
+      isRunning: false,
+      remainingSec: 180,
+      score: 0,
+      servedCount: 0,
+      totalAccuracy: 0,
+      combo: 0,
+      orderIndex: 0,
+      currentOrder: null,
+      orderStartTime: 0,
+      pourAmount: 30,
+      slots: [null, null, null]
+    };
+
+    let timerInterval = null;
+
+    function createVessel(id, name, category) {
+      return {
+        uid: Date.now() + Math.random(),
+        id,
+        name,
+        category,
+        hasIce: false,
+        contents: {},
+        garnish: null,
+        isStirred: false,
+        isShaken: false,
+        justShaken: false,
+        fromStrained: false,
+        addedAfterShake: []
+      };
+    }
+
+    // ==========================================
+    // 4. UI Initialization & Shelf Builders
+    // ==========================================
+    function initShelves() {
+      const glassShelf = document.getElementById("glass-shelf");
+      if (glassShelf) {
+        glassShelf.innerHTML = "";
+        GLASSES.forEach(g => {
+          const el = createDraggableCard(ITEM_SVGS[g.id] || g.icon, g.name, { dragType: "new_glass", id: g.id, name: g.name });
+          el.addEventListener("click", () => placeVesselInFirstEmptySlot(g.id, g.name, "glass"));
+          glassShelf.appendChild(el);
+        });
+      }
+
+      const toolShelf = document.getElementById("tool-shelf");
+      if (toolShelf) {
+        toolShelf.innerHTML = "";
+        TOOLS_AND_EXTRAS.forEach(t => {
+          const dragType = t.type === "vessel" ? "new_vessel" : t.type;
+          const el = createDraggableCard(ITEM_SVGS[t.id] || t.icon, t.name, { dragType, id: t.id, name: t.name });
+          if (t.type === "vessel") {
+            el.addEventListener("click", () => placeVesselInFirstEmptySlot(t.id, t.name, "vessel"));
+          }
+          toolShelf.appendChild(el);
+        });
+      }
+
+      const bottleShelf = document.getElementById("bottle-shelf");
+      if (bottleShelf) {
+        bottleShelf.innerHTML = "";
+        INGREDIENTS.forEach(ing => {
+          const el = document.createElement("div");
+          el.className = "bottle-item";
+          el.innerHTML = `
+            <div class="bottle-svg-wrap">${BOTTLE_SVGS[ing.id] || ing.icon}</div>
+            <div class="bottle-label">${ing.name}</div>
+            <span class="bottle-cat">${ing.cat}</span>
+          `;
+          setupPointerDrag(el, { dragType: "ingredient", id: ing.id, name: ing.name });
+          bottleShelf.appendChild(el);
+        });
+      }
+
+      const patronBox = document.getElementById("patron-portrait");
+      if (patronBox) patronBox.innerHTML = PATRON_SVGS[0];
+
+      const recipeList = document.getElementById("recipe-list-content");
+      if (recipeList) {
+        recipeList.innerHTML = "";
+        Object.values(RECIPES).forEach(r => {
+          const p = document.createElement("div");
+          p.style.marginBottom = "10px";
+          p.style.paddingBottom = "8px";
+          p.style.borderBottom = "1px solid #4a3020";
+          p.innerHTML = `<strong style="color:var(--amber-bright);">${r.name}</strong><br>${r.description}`;
+          recipeList.appendChild(p);
+        });
+      }
+    }
+
+    function createDraggableCard(svgOrIcon, label, payload) {
+      const div = document.createElement("div");
+      div.className = "draggable-item";
+      div.innerHTML = `<span class="item-svg-wrap">${svgOrIcon}</span><span>${label}</span>`;
+      setupPointerDrag(div, payload);
+      return div;
+    }
+
+    function placeVesselInFirstEmptySlot(id, name, category) {
+      const idx = gameState.slots.findIndex(s => s === null);
+      if (idx === -1) {
+        setFeedback("カウンターがいっぱいです。不要なグラスを破棄してください。");
+        return;
+      }
+      gameState.slots[idx] = createVessel(id, name, category);
+      SoundFX.playIce();
+      renderSlots();
+    }
+
+    // ==========================================
+    // 5. Pointer Drag & Drop
+    // ==========================================
+    let currentDrag = null;
+    const ghostEl = document.getElementById("drag-ghost");
+
+    function setupPointerDrag(element, payload) {
+      element.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        currentDrag = {
+          ...payload,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+      });
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!currentDrag) return;
+      const dist = Math.hypot(e.clientX - currentDrag.startX, e.clientY - currentDrag.startY);
+      if (dist > 6) {
+        currentDrag.moved = true;
+        if (ghostEl) {
+          ghostEl.style.display = "block";
+          ghostEl.textContent = currentDrag.label || currentDrag.name;
+          ghostEl.style.left = `${e.clientX}px`;
+          ghostEl.style.top = `${e.clientY}px`;
+        }
+      }
+
+      if (currentDrag.moved) {
+        highlightDropTarget(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!currentDrag) return;
+      const dragData = currentDrag;
+      currentDrag = null;
+      if (ghostEl) ghostEl.style.display = "none";
+      clearDropHighlights();
+
+      if (!dragData.moved) return;
+
+      const targetSlotEl = getSlotElementAt(e.clientX, e.clientY);
+      if (targetSlotEl) {
+        const slotIndex = Number(targetSlotEl.dataset.slot);
+        handleDropOnSlot(dragData, slotIndex);
+      }
+    });
+
+    window.addEventListener("pointercancel", () => {
+      currentDrag = null;
+      if (ghostEl) ghostEl.style.display = "none";
+      clearDropHighlights();
+    });
+
+    function getSlotElementAt(x, y) {
+      const elements = document.elementsFromPoint(x, y);
+      return elements.find(el => el.classList && el.classList.contains("work-slot"));
+    }
+
+    function highlightDropTarget(x, y) {
+      clearDropHighlights();
+      const slotEl = getSlotElementAt(x, y);
+      if (slotEl) slotEl.classList.add("drag-over");
+    }
+
+    function clearDropHighlights() {
+      document.querySelectorAll(".work-slot").forEach(el => el.classList.remove("drag-over"));
+    }
+
+    // ==========================================
+    // 6. Mixing & Straining Logic
+    // ==========================================
+    function handleDropOnSlot(drag, slotIdx) {
+      const target = gameState.slots[slotIdx];
+
+      if (drag.dragType === "new_glass" || drag.dragType === "new_vessel") {
+        if (target !== null) {
+          setFeedback("その枠には既に容器があります。空き枠にドロップしてください。");
+          return;
+        }
+        gameState.slots[slotIdx] = createVessel(
+          drag.id,
+          drag.name,
+          drag.dragType === "new_glass" ? "glass" : "vessel"
+        );
+        SoundFX.playIce();
+        renderSlots();
+        return;
+      }
+
+      if (drag.dragType === "existing_vessel") {
+        if (drag.fromSlot === slotIdx) return;
+        const source = gameState.slots[drag.fromSlot];
+        if (!source) return;
+
+        if (!target) {
+          gameState.slots[slotIdx] = source;
+          gameState.slots[drag.fromSlot] = null;
+          renderSlots();
+          return;
+        }
+
+        transferContents(source, target);
+        renderSlots();
+        return;
+      }
+
+      if (!target) {
+        setFeedback("先にグラスまたは器具をカウンターへ配置してください。");
+        return;
+      }
+
+      if (drag.dragType === "ingredient") {
+        const amount = gameState.pourAmount;
+        target.contents[drag.id] = (target.contents[drag.id] || 0) + amount;
+        if (target.isShaken || target.fromStrained) {
+          target.addedAfterShake.push(drag.id);
+        }
+        SoundFX.playPour();
+        setFeedback(`${target.name} に ${drag.name} を ${amount}ml 注ぎました。`);
+        renderSlots();
+        return;
+      }
+
+      if (drag.dragType === "addon" && drag.id === "ice") {
+        target.hasIce = true;
+        SoundFX.playIce();
+        setFeedback(`${target.name} に氷を入れました。`);
+        renderSlots();
+        return;
+      }
+
+      if (drag.dragType === "action" && drag.id === "bar_spoon") {
+        if (Object.keys(target.contents).length === 0) {
+          setFeedback("中身が入っていないためステアできません。");
+          return;
+        }
+        target.isStirred = true;
+        SoundFX.playStir();
+        setFeedback(`${target.name} をバースプーンでステアしました。`);
+        renderSlots();
+        return;
+      }
+
+      if (drag.dragType === "garnish") {
+        if (target.category !== "glass") {
+          setFeedback("飾りは提供用のグラスに添えてください。");
+          return;
+        }
+        target.garnish = drag.id;
+        SoundFX.playIce();
+        setFeedback(`${target.name} に ${drag.name} を飾りました。`);
+        renderSlots();
+      }
+    }
+
+    function transferContents(source, target) {
+      const keys = Object.keys(source.contents);
+      if (keys.length === 0) {
+        setFeedback(`${source.name} は空です。`);
+        return;
+      }
+
+      keys.forEach(k => {
+        target.contents[k] = (target.contents[k] || 0) + source.contents[k];
+      });
+
+      if (source.isShaken) target.isShaken = true;
+      if (source.isStirred) target.isStirred = true;
+      if (source.id === "shaker" || source.id === "mixing_glass") {
+        target.fromStrained = true;
+      }
+
+      source.contents = {};
+      source.isShaken = false;
+      source.isStirred = false;
+      SoundFX.playPour();
+      setFeedback(`${source.name} から ${target.name} へ中身を注ぎました（氷は濾されました）。`);
+    }
+
+    // ==========================================
+    // 7. Workbench Slot Rendering
+    // ==========================================
+    function renderSlots() {
+      const slotEls = document.querySelectorAll(".work-slot");
+      slotEls.forEach((slotEl, idx) => {
+        const vessel = gameState.slots[idx];
+        slotEl.innerHTML = "";
+        slotEl.classList.remove("shaker-shaken", "shaking-now", "vessel-stirred");
+
+        if (!vessel) {
+          slotEl.classList.remove("occupied");
+          slotEl.innerHTML = `<div class="slot-placeholder">グラス / 器具をドロップ</div>`;
+          return;
+        }
+
+        slotEl.classList.add("occupied");
+
+        const isShakenShaker = vessel.id === "shaker" && vessel.isShaken && getTotalVolume(vessel) > 0;
+        if (isShakenShaker) {
+          slotEl.classList.add("shaker-shaken");
+        } else if (vessel.isStirred && getTotalVolume(vessel) > 0) {
+          slotEl.classList.add("vessel-stirred");
+        }
+
+        if (vessel.justShaken) {
+          slotEl.classList.add("shaking-now");
+          vessel.justShaken = false;
+        }
+
+        const header = document.createElement("div");
+        header.className = "vessel-header";
+        header.style.cursor = "grab";
+        const titlePrefix = isShakenShaker ? "❄️ " : "";
+        header.innerHTML = `<span>⠿ ${titlePrefix}${vessel.name}</span><span style="font-size:0.7rem;color:var(--text-muted);">${getTotalVolume(vessel)}ml</span>`;
+        setupPointerDrag(header, {
+          dragType: "existing_vessel",
+          fromSlot: idx,
+          label: `${vessel.name}（移す/注ぐ）`
+        });
+        slotEl.appendChild(header);
+
+        const visualStage = document.createElement("div");
+        visualStage.className = "vessel-visual-stage";
+        visualStage.innerHTML = renderVesselGraphicSVG(vessel);
+        slotEl.appendChild(visualStage);
+
+        const list = document.createElement("div");
+        list.className = "vessel-contents";
+
+        if (vessel.hasIce) {
+          list.innerHTML += `<div class="content-tag"><span>🧊 氷</span><span>あり</span></div>`;
+        }
+
+        Object.entries(vessel.contents).forEach(([ingId, ml]) => {
+          const ingObj = INGREDIENTS.find(i => i.id === ingId);
+          list.innerHTML += `<div class="content-tag"><span>${ingObj ? ingObj.name : ingId}</span><span>${ml}ml</span></div>`;
+        });
+
+        if (vessel.garnish) {
+          const gObj = TOOLS_AND_EXTRAS.find(t => t.id === vessel.garnish);
+          list.innerHTML += `<div class="content-tag"><span>✨ 飾り</span><span>${gObj ? gObj.name : vessel.garnish}</span></div>`;
+        }
+
+        const badges = document.createElement("div");
+        badges.className = "status-badges";
+        if (vessel.isStirred) badges.innerHTML += `<span class="status-pill">ステア済</span>`;
+        if (vessel.isShaken) badges.innerHTML += `<span class="status-pill shaken-pill">❄️ シェイク済</span>`;
+        if (vessel.fromStrained) badges.innerHTML += `<span class="status-pill">濾し済</span>`;
+        list.appendChild(badges);
+
+        slotEl.appendChild(list);
+
+        const actions = document.createElement("div");
+        actions.className = "vessel-actions";
+
+        if (vessel.id === "shaker") {
+          const shakeBtn = document.createElement("button");
+          shakeBtn.type = "button";
+          shakeBtn.textContent = isShakenShaker ? "再シェイク" : "シェイクする";
+          shakeBtn.onclick = () => {
+            if (Object.keys(vessel.contents).length === 0) {
+              setFeedback("シェイカーが空です。");
+              return;
+            }
+            vessel.isShaken = true;
+            vessel.justShaken = true;
+            SoundFX.playShake();
+            setFeedback("シャカシャカ！シェイク完了。グラスへドラッグして注いでください。");
+            renderSlots();
+          };
+          actions.appendChild(shakeBtn);
+        }
+
+        if (vessel.category === "glass") {
+          const serveBtn = document.createElement("button");
+          serveBtn.type = "button";
+          serveBtn.textContent = "提供する";
+          serveBtn.onclick = () => serveCocktail(idx);
+          actions.appendChild(serveBtn);
+        }
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "danger";
+        clearBtn.textContent = "破棄";
+        clearBtn.onclick = () => {
+          gameState.slots[idx] = null;
+          renderSlots();
+        };
+        actions.appendChild(clearBtn);
+
+        slotEl.appendChild(actions);
+      });
+    }
+
+    // ==========================================
+    // 8. Orders, Scoring, HUD & Shift Lifecycle
+    // ==========================================
+    function generateNextOrder() {
+      gameState.orderIndex++;
+      const template = ORDER_TEMPLATES[Math.floor(Math.random() * ORDER_TEMPLATES.length)];
+      const baseRecipe = RECIPES[template.recipeId];
+
+      const patronBox = document.getElementById("patron-portrait");
+      if (patronBox) {
+        const patronSvg = PATRON_SVGS[(gameState.orderIndex - 1) % PATRON_SVGS.length];
+        patronBox.innerHTML = patronSvg;
+        const svgEl = patronBox.querySelector("svg");
+        if (svgEl) svgEl.classList.add("patron-enter");
+      }
+
+      const expectedIngredients = { ...baseRecipe.ingredients };
+      if (template.mods) {
+        Object.entries(template.mods).forEach(([ing, delta]) => {
+          const updated = (expectedIngredients[ing] || 0) + delta;
+          if (updated <= 0) {
+            delete expectedIngredients[ing];
+          } else {
+            expectedIngredients[ing] = updated;
+          }
+        });
+      }
+
+      gameState.currentOrder = {
+        ...template,
+        baseRecipe,
+        expectedIngredients
+      };
+      gameState.orderStartTime = Date.now();
+
+      const orderNumEl = document.getElementById("order-number");
+      const orderTextEl = document.getElementById("order-text");
+      const orderHintEl = document.getElementById("order-hint");
+      if (orderNumEl) orderNumEl.textContent = `ORDER SLIP #${gameState.orderIndex}`;
+      if (orderTextEl) orderTextEl.textContent = template.text;
+      if (orderHintEl) orderHintEl.textContent = `カクテル: ${baseRecipe.name}（仕様: ${template.note}）`;
+    }
+
+    function serveCocktail(slotIdx) {
+      if (!gameState.isRunning || !gameState.currentOrder) {
+        setFeedback("先に右上の「営業開始」ボタンを押してください。");
+        return;
+      }
+
+      const glass = gameState.slots[slotIdx];
+      if (!glass) return;
+
+      const order = gameState.currentOrder;
+      const recipe = order.baseRecipe;
+      const expectedIngs = order.expectedIngredients;
+
+      let score = 0;
+      const notes = [];
+
+      if (recipe.allowedGlasses.includes(glass.id)) {
+        score += 20;
+      } else {
+        notes.push("グラス違い");
+      }
+
+      if (glass.hasIce === recipe.requiresIce) {
+        score += 10;
+      } else {
+        notes.push(recipe.requiresIce ? "氷なし" : "氷不要");
+      }
+
+      const allKeys = new Set([...Object.keys(expectedIngs), ...Object.keys(glass.contents)]);
+      let ingPenalty = 0;
+      allKeys.forEach(k => {
+        const exp = expectedIngs[k] || 0;
+        const act = glass.contents[k] || 0;
+        if (exp === 0 && act > 0) {
+          ingPenalty += 20;
+          notes.push("余分な材料");
+        } else if (exp > 0 && act === 0) {
+          ingPenalty += 20;
+          notes.push("材料不足");
+        } else if (exp !== act) {
+          ingPenalty += 10;
+          notes.push("分量誤差");
+        }
+      });
+      score += Math.max(0, 40 - ingPenalty);
+
+      let methodOk = false;
+      if (recipe.method === "build") {
+        methodOk = glass.isStirred && !glass.isShaken;
+      } else if (recipe.method === "stir_strain") {
+        methodOk = glass.isStirred && glass.fromStrained && !glass.isShaken;
+      } else if (recipe.method === "shake_strain") {
+        methodOk = glass.isShaken && glass.fromStrained;
+      } else if (recipe.method === "shake_top_soda") {
+        methodOk = glass.isShaken && glass.fromStrained && glass.addedAfterShake.includes("soda");
+      }
+
+      if (methodOk) {
+        score += 20;
+      } else {
+        notes.push("調製手順ミス");
+      }
+
+      if (glass.garnish === recipe.garnish) {
+        score += 10;
+      } else {
+        notes.push("飾り違い");
+      }
+
+      const elapsed = Math.floor((Date.now() - gameState.orderStartTime) / 1000);
+      const speedBonus = score >= 80 ? Math.max(0, 30 - elapsed) : 0;
+
+      if (score === 100) {
+        gameState.combo++;
+      } else {
+        gameState.combo = 0;
+      }
+      const comboBonus = gameState.combo >= 2 ? (gameState.combo - 1) * 10 : 0;
+      const totalEarned = score + speedBonus + comboBonus;
+
+      gameState.score += totalEarned;
+      gameState.servedCount++;
+      gameState.totalAccuracy += score;
+
+      SoundFX.playServe(score === 100);
+
+      gameState.slots[slotIdx] = null;
+      renderSlots();
+      updateHud();
+
+      const uniqueNotes = [...new Set(notes)];
+      const comboStr = comboBonus > 0 ? ` + コンボ ${comboBonus}点` : "";
+      const detailMsg = uniqueNotes.length === 0 ? "パーフェクト！" : `減点: ${uniqueNotes.join(" / ")}`;
+      setFeedback(`提供完了！精度 ${score}点 + 速度 ${speedBonus}点${comboStr} = +${totalEarned}点（${detailMsg}）`);
+
+      generateNextOrder();
+    }
+
+    function returnToHome() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      SoundFX.stopLoungeBGM();
+      gameState.isRunning = false;
+      gameState.remainingSec = 180;
+      gameState.combo = 0;
+      gameState.currentOrder = null;
+      gameState.slots = [null, null, null];
+
+      const resultModal = document.getElementById("result-modal");
+      if (resultModal) resultModal.style.display = "none";
+
+      const homeScreen = document.getElementById("home-screen");
+      if (homeScreen) homeScreen.style.display = "flex";
+
+      const startBtn = document.getElementById("start-btn");
+      if (startBtn) startBtn.textContent = "営業開始";
+
+      const orderNumEl = document.getElementById("order-number");
+      const orderTextEl = document.getElementById("order-text");
+      const orderHintEl = document.getElementById("order-hint");
+      if (orderNumEl) orderNumEl.textContent = "ORDER SLIP #--";
+      if (orderTextEl) orderTextEl.textContent = "「営業を開始する」を押してカウンターを開店してください";
+      if (orderHintEl) orderHintEl.textContent = "※グラス・器具をカウンター枠へドラッグ＆ドロップ（またはタップ）して調合します";
+
+      renderSlots();
+      updateHud();
+      setFeedback("ホーム画面に戻りました。「営業を開始する」で再開できます。");
+    }
+
+    function startGame() {
+      try {
+        if (timerInterval) clearInterval(timerInterval);
+        gameState = {
+          isRunning: true,
+          remainingSec: 180,
+          score: 0,
+          servedCount: 0,
+          totalAccuracy: 0,
+          combo: 0,
+          orderIndex: 0,
+          currentOrder: null,
+          orderStartTime: Date.now(),
+          pourAmount: gameState.pourAmount || 30,
+          slots: [null, null, null]
+        };
+
+        const homeScreen = document.getElementById("home-screen");
+        if (homeScreen) homeScreen.style.display = "none";
+
+        SoundFX.playServe(false);
+        SoundFX.startLoungeBGM();
+
+        const resultModal = document.getElementById("result-modal");
+        if (resultModal) resultModal.style.display = "none";
+        const startBtn = document.getElementById("start-btn");
+        if (startBtn) startBtn.textContent = "リセット";
+
+        renderSlots();
+        updateHud();
+        generateNextOrder();
+        setFeedback("営業開始！3分間でできるだけ正確に多くのカクテルを提供してください。");
+
+        timerInterval = setInterval(() => {
+          gameState.remainingSec--;
+          updateHud();
+          if (gameState.remainingSec <= 0) {
+            endGame();
+          }
+        }, 1000);
+      } catch (err) {
+        setFeedback(`開始処理中にエラーが発生しました: ${err.message}`);
+      }
+    }
+
+    function endGame() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      SoundFX.stopLoungeBGM();
+      gameState.isRunning = false;
+
+      const avg = gameState.servedCount > 0
+        ? Math.round(gameState.totalAccuracy / gameState.servedCount)
+        : 0;
+
+      let rank = "C（見習い）";
+      if (gameState.score >= 500 && avg >= 90) rank = "S（マスターバーテンダー）";
+      else if (gameState.score >= 350 && avg >= 80) rank = "A（一人前）";
+      else if (gameState.score >= 200) rank = "B（若手）";
+
+      const resScore = document.getElementById("res-score");
+      const resCount = document.getElementById("res-count");
+      const resAvg = document.getElementById("res-avg");
+      const resRank = document.getElementById("res-rank");
+      const resultModal = document.getElementById("result-modal");
+      const startBtn = document.getElementById("start-btn");
+
+      if (resScore) resScore.textContent = `${gameState.score} pt`;
+      if (resCount) resCount.textContent = `${gameState.servedCount} 杯`;
+      if (resAvg) resAvg.textContent = `${avg} %`;
+      if (resRank) resRank.textContent = rank;
+      if (startBtn) startBtn.textContent = "営業開始";
+      if (resultModal) resultModal.style.display = "flex";
+    }
+
+    function updateHud() {
+      const safeSec = Math.max(0, gameState.remainingSec);
+      const m = String(Math.floor(safeSec / 60)).padStart(2, "0");
+      const s = String(safeSec % 60).padStart(2, "0");
+
+      const timerEl = document.getElementById("timer-display");
+      const scoreEl = document.getElementById("score-display");
+      const servedEl = document.getElementById("served-count");
+      const comboEl = document.getElementById("combo-display");
+      const elapsedEl = document.getElementById("elapsed-display");
+
+      if (timerEl) timerEl.textContent = `${m}:${s}`;
+      if (scoreEl) scoreEl.textContent = String(gameState.score);
+      if (servedEl) servedEl.textContent = `提供数: ${gameState.servedCount}杯`;
+
+      if (comboEl) {
+        if (gameState.combo >= 2) {
+          comboEl.style.display = "inline-block";
+          comboEl.textContent = `${gameState.combo} COMBO`;
+        } else {
+          comboEl.style.display = "none";
+        }
+      }
+
+      if (elapsedEl) {
+        if (gameState.isRunning && gameState.orderStartTime) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - gameState.orderStartTime) / 1000));
+          elapsedEl.textContent = `経過: ${elapsed}秒`;
+        } else {
+          elapsedEl.textContent = "経過: 0秒";
+        }
+      }
+    }
+
+    function setFeedback(msg) {
+      const fbEl = document.getElementById("feedback-text");
+      if (fbEl) fbEl.textContent = msg;
+    }
+
+    function syncSoundButtons() {
+      const icon = SoundFX.enabled ? "🔊" : "🔇";
+      const headerBtn = document.getElementById("sound-btn");
+      const homeBtn = document.getElementById("home-sound-btn");
+      if (headerBtn) headerBtn.textContent = icon;
+      if (homeBtn) homeBtn.textContent = icon;
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      syncSoundButtons();
+      if (SoundFX.enabled) {
+        SoundFX.playIce();
+        if (gameState.isRunning) {
+          SoundFX.startLoungeBGM();
+        }
+      } else {
+        SoundFX.stopLoungeBGM();
+      }
+    }
+
+    function initApp() {
+      initShelves();
+      renderSlots();
+      updateHud();
+      syncSoundButtons();
+
+      document.querySelectorAll(".pour-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pour-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          gameState.pourAmount = Number(btn.dataset.ml) || 30;
+        });
+      });
+
+      const soundBtn = document.getElementById("sound-btn");
+      if (soundBtn) {
+        soundBtn.addEventListener("click", toggleSound);
+      }
+
+      const homeSoundBtn = document.getElementById("home-sound-btn");
+      if (homeSoundBtn) {
+        homeSoundBtn.addEventListener("click", toggleSound);
+      }
+
+      const homeStartBtn = document.getElementById("home-start-btn");
+      if (homeStartBtn) {
+        homeStartBtn.addEventListener("click", startGame);
+      }
+
+      const headerHomeBtn = document.getElementById("home-btn");
+      if (headerHomeBtn) {
+        headerHomeBtn.addEventListener("click", returnToHome);
+      }
+
+      const resultHomeBtn = document.getElementById("result-home-btn");
+      if (resultHomeBtn) {
+        resultHomeBtn.addEventListener("click", returnToHome);
+      }
+
+      const startBtn = document.getElementById("start-btn");
+      if (startBtn) {
+        startBtn.addEventListener("click", startGame);
+      }
+
+      const restartBtn = document.getElementById("restart-btn");
+      if (restartBtn) {
+        restartBtn.addEventListener("click", startGame);
+      }
+
+      const recipeBookBtn = document.getElementById("recipe-book-btn");
+      const homeRecipeBtn = document.getElementById("home-recipe-btn");
+      const recipeModal = document.getElementById("recipe-modal");
+      if (recipeModal) {
+        if (recipeBookBtn) {
+          recipeBookBtn.addEventListener("click", () => {
+            recipeModal.style.display = "flex";
+          });
+        }
+        if (homeRecipeBtn) {
+          homeRecipeBtn.addEventListener("click", () => {
+            recipeModal.style.display = "flex";
+          });
+        }
+      }
+
+      const closeRecipeBtn = document.getElementById("close-recipe-btn");
+      if (closeRecipeBtn && recipeModal) {
+        closeRecipeBtn.addEventListener("click", () => {
+          recipeModal.style.display = "none";
+        });
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
